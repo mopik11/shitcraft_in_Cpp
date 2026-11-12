@@ -47,7 +47,7 @@ public:
         bool renderLeft = false;
         bool renderRight = false;
     };
-    faceRender faces [chunkSize*chunkSize*generateDist*generateDist*maxHeight];
+    faceRender faces [chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
     Texture2D grassBlockTexture = LoadTexture("graphics/grass_block_atlas.png");
     Texture2D oakLogTexture = LoadTexture("graphics/oak_log_atlas.png");
     Texture2D oakLeavesTexture = LoadTexture("graphics/oak_leaves_atlas.png");
