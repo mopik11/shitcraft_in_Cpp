@@ -24,7 +24,8 @@ public:
     int playerPosX = 0;
     int playerPosY = 0;
     int playerPosZ = 0;
-    int facesIndex = 0;
+    int facesDirtBlockIndex = 0;
+    int facesGrassBlockIndex = 0;
     int cubesIndex = 0;
     int dirtBlockIndex = 0;
     bool renderFront = false;
@@ -47,7 +48,8 @@ public:
         bool renderLeft = false;
         bool renderRight = false;
     };
-    faceRender faces [chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
+    faceRender dirkBlockFaces [chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
+    faceRender grassBlockfaces [chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
     Texture2D grassBlockTexture = LoadTexture("graphics/grass_block_atlas.png");
     Texture2D oakLogTexture = LoadTexture("graphics/oak_log_atlas.png");
     Texture2D oakLeavesTexture = LoadTexture("graphics/oak_leaves_atlas.png");
@@ -157,14 +159,12 @@ public:
                 for (int y = 0; y < height;y ++){
                     dirtBlockPos[dirtBlockIndex+chunkCount] = Vector3 {x, y, z};
                     
-                    faces[facesIndex] = checkSideRender(dirtBlockPos[dirtBlockIndex+chunkCount], dirtBlockPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
+                    dirkBlockFaces[cubesIndex+chunkCount] = checkSideRender(dirtBlockPos[cubesIndex+chunkCount], dirtBlockPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
                     dirtBlockIndex++;
-                    facesIndex++;
                 }
                 cubesPos[cubesIndex+chunkCount] = Vector3 {x, height, z};
-                faces[facesIndex] = checkSideRender(cubesPos[cubesIndex+chunkCount], cubesPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
+                grassBlockfaces[cubesIndex+chunkCount] = checkSideRender(cubesPos[cubesIndex+chunkCount], cubesPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
                 cubesIndex++;
-                facesIndex++;
             } 
         }
     }
@@ -271,22 +271,22 @@ public:
     }
     void drawTerrain(){
         for (int i = 0; i < chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4; i++){
-            renderTop = faces[i].renderTop;
-            renderBottom = faces[i].renderBottom;
-            renderFront = faces[i].renderFront;
-            renderBack = faces[i].renderBack;
-            renderLeft = faces[i].renderLeft;
-            renderRight = faces[i].renderRight;
+            renderTop = grassBlockfaces[i].renderTop;
+            renderBottom = grassBlockfaces[i].renderBottom;
+            renderFront = grassBlockfaces[i].renderFront;
+            renderBack = grassBlockfaces[i].renderBack;
+            renderLeft = grassBlockfaces[i].renderLeft;
+            renderRight = grassBlockfaces[i].renderRight;
             DrawCubeTexture(grassBlockTexture, cubesPos[i], 1.0f, 1.0f, 1.0f, WHITE);
             //if (showDebug) DrawCubeWires(cubesPos[i], 1.0f, 1.0f, 1.0f, BLACK); 
         }
         for (int i = 0; i < chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4; i++){
-            renderTop = faces[i].renderTop;
-            renderBottom = faces[i].renderBottom;
-            renderFront = faces[i].renderFront;
-            renderBack = faces[i].renderBack;
-            renderLeft = faces[i].renderLeft;
-            renderRight = faces[i].renderRight;         
+            renderTop = dirkBlockFaces[i].renderTop;
+            renderBottom = dirkBlockFaces[i].renderBottom;
+            renderFront = dirkBlockFaces[i].renderFront;
+            renderBack = dirkBlockFaces[i].renderBack;
+            renderLeft = dirkBlockFaces[i].renderLeft;
+            renderRight = dirkBlockFaces[i].renderRight;         
             DrawCubeTexture(dirkBlockTexture, dirtBlockPos[i], 1.0f, 1.0f, 1.0f, WHITE);
             //if (showDebug) DrawCubeWires(dirtBlockPos[i], 1.0f, 1.0f, 1.0f, BLACK); 
         }
@@ -408,7 +408,7 @@ public:
         return val;
     }
     
-    // Draw cube with texture piece applied to all faces
+    // Draw cube with texture piece applied to all dirkBlockFaces
     void DrawCubeTexture(Texture2D texture, Vector3 position, float width, float height, float length, Color color){
         float x = position.x;
         float y = position.y;
