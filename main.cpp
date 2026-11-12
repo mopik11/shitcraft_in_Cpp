@@ -162,8 +162,8 @@ public:
                     facesIndex++;
                 }
                 cubesPos[cubesIndex+chunkCount] = Vector3 {x, height, z};
-                cubesIndex++;
                 faces[facesIndex] = checkSideRender(cubesPos[cubesIndex+chunkCount], cubesPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
+                cubesIndex++;
                 facesIndex++;
             } 
         }
@@ -271,22 +271,22 @@ public:
     }
     void drawTerrain(){
         for (int i = 0; i < chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4; i++){
-            faces[i].renderTop = renderTop;
-            faces[i].renderBottom = renderBottom;
-            faces[i].renderFront = renderFront;
-            faces[i].renderBack = renderBack;
-            faces[i].renderLeft = renderLeft;
-            faces[i].renderRight = renderRight;
+            renderTop = faces[i].renderTop;
+            renderBottom = faces[i].renderBottom;
+            renderFront = faces[i].renderFront;
+            renderBack = faces[i].renderBack;
+            renderLeft = faces[i].renderLeft;
+            renderRight = faces[i].renderRight;
             DrawCubeTexture(grassBlockTexture, cubesPos[i], 1.0f, 1.0f, 1.0f, WHITE);
             //if (showDebug) DrawCubeWires(cubesPos[i], 1.0f, 1.0f, 1.0f, BLACK); 
         }
         for (int i = 0; i < chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4; i++){
-            faces[i].renderTop = renderTop;
-            faces[i].renderBottom = renderBottom;
-            faces[i].renderFront = renderFront;
-            faces[i].renderBack = renderBack;
-            faces[i].renderLeft = renderLeft;
-            faces[i].renderRight = renderRight;            
+            renderTop = faces[i].renderTop;
+            renderBottom = faces[i].renderBottom;
+            renderFront = faces[i].renderFront;
+            renderBack = faces[i].renderBack;
+            renderLeft = faces[i].renderLeft;
+            renderRight = faces[i].renderRight;         
             DrawCubeTexture(dirkBlockTexture, dirtBlockPos[i], 1.0f, 1.0f, 1.0f, WHITE);
             //if (showDebug) DrawCubeWires(dirtBlockPos[i], 1.0f, 1.0f, 1.0f, BLACK); 
         }
