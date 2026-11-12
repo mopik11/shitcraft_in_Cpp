@@ -156,8 +156,9 @@ public:
                 int height = normValue(secX, secZ);
                 for (int y = 0; y < height;y ++){
                     dirtBlockPos[dirtBlockIndex+chunkCount] = Vector3 {x, y, z};
-                    dirtBlockIndex++;
+                    
                     faces[facesIndex] = checkSideRender(dirtBlockPos[dirtBlockIndex+chunkCount], dirtBlockPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
+                    dirtBlockIndex++;
                     facesIndex++;
                 }
                 cubesPos[cubesIndex+chunkCount] = Vector3 {x, height, z};
