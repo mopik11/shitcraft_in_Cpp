@@ -21,6 +21,9 @@ public:
     static const int maxLeaves = chunkSize*chunkSize*generateDist * 13;
     static const int maxBlock = chunkSize*chunkSize*generateDist*generateDist*maxHeight*4;
     const float maxBlockHeight = 10.0f;
+    int i = 0;
+    int j = 0;
+    int k = 0;
     int wiewDist = 1;
     int chunkCount = 0;
     int chunkX = 0;
@@ -39,6 +42,7 @@ public:
     bool renderLeft = false;
     bool renderRight = false;
     enum chunkFacingE {North, East, South, West};
+    chunkFacingE playerFacing = North;
     struct faceRender
     {
         bool renderFront = false;
@@ -103,6 +107,7 @@ public:
             for (int x = 0; x < generateDist; x++) {
                 for (int z = 0; z < generateDist; z++) {
                     generateBlocks();
+                    generateTrees();
                     chunkX += chunkSize;
                 }
                 chunkX = 0;
@@ -118,6 +123,7 @@ public:
             for (int x = 0; x < generateDist; x++) {
                 for (int z = 0; z < generateDist; z++) {
                     generateBlocks();
+                    generateTrees();
                     chunkX -= chunkSize;
                 }
                 chunkX = chunkSize * -1;
@@ -132,6 +138,7 @@ public:
             for (int x = 0; x < generateDist; x++) {
                 for (int z = 0; z < generateDist; z++) {
                     generateBlocks();
+                    generateTrees();
                     chunkX -= chunkSize;
                 }
                 chunkX = chunkSize * -1;
@@ -146,6 +153,7 @@ public:
                 for (int x = 0; x < generateDist; x++) {
                     for (int z = 0; z < generateDist; z++) {
                         generateBlocks();
+                        generateTrees();
                         chunkX += chunkSize;
                     }
                     chunkX = 0;
@@ -203,13 +211,9 @@ public:
         }
     }
     void generateTrees(){
-
-        int i = 0;
-        int j = 0;
-        int k = 0;
-        for (int x = 0;x < chunkSize; x++){ 
-            for (int z = 0; z < chunkSize; z++){
-                if ((rand() % 100) == 1){
+        for (int x = chunkX;x < chunkSize + chunkX; x++){ 
+            for (int z = chunkZ; z < chunkSize + chunkZ; z++){
+                if ((rand() % 1000) == 1){
                     int randNum = rand() % 3 + 4;
                     for (int l = 1; l < randNum; l++){
                         trunkPos[j].y = cubesPos[i].y + l;
@@ -306,7 +310,7 @@ public:
     }
     void drawChunk(){
         drawTerrain();
-        //drawTrees();
+        drawTrees();
     }
     void drawTerrain(){
         for (int i = 0; i < cubesIndex; i++){
@@ -331,14 +335,20 @@ public:
         }
     }
     void drawTrees(){
-        for (int i = 0; i < chunkSize*chunkSize; i++){ 
+        renderFront = true;
+        renderBack = true;
+        renderTop = true;
+        renderBottom = true;
+        renderLeft = true;
+        renderRight = true;
+        for (int i = 0; i < j; i++){ 
             if(trunkPos[i] != Vector3{0,0,0}){
                 DrawCubeTexture(oakLogTexture, trunkPos[i], 1.0f, 1.0f, 1.0f, WHITE);
                 
                 if (showDebug) DrawCubeWires(trunkPos[i], 1.0f, 1.0f, 1.0f, BLACK);   
             }
         }
-        for (int i = 0; i < chunkSize*chunkSize; i++){
+        for (int i = 0; i < k; i++){
             if(leavesPos[i] != Vector3{0,0,0}){
                 DrawCubeTexture(oakLeavesTexture, leavesPos[i], 1.0f, 1.0f, 1.0f, WHITE);
                 if (showDebug)  DrawCubeWires(leavesPos[i], 1.0f, 1.0f, 1.0f, BLACK); 
