@@ -170,11 +170,29 @@ public:
         }
     }
     void calcCulling(){
+        int totalBlocks = dirtBlockIndex + cubesIndex;
+        if (totalBlocks == 0) return;
+        int lastPercent = -1;
+        TraceLog(LOG_INFO, "Starting face culling (%d blocks)...", totalBlocks);
+        
         for (int i = 0;i < dirtBlockIndex; i++){ 
             dirkBlockFaces[i] = checkSideRender(dirtBlockPos[i]);
+
+            int percent = ((i+1)*100)/totalBlocks;
+            if (percent != lastPercent){
+                TraceLog(LOG_INFO, "Culling progress: %d%% (%d/%d)", percent, i + 1, totalBlocks);
+                lastPercent = percent;
+            }
         }
         for (int i = 0;i < cubesIndex; i++){ 
             grassBlockfaces[i] = checkSideRender(cubesPos[i]);
+
+            int currentBlock = dirtBlockIndex + i + 1;
+            int percent = (currentBlock * 100) / totalBlocks;
+            if (percent != lastPercent) {
+                TraceLog(LOG_INFO, "Culling progress: %d%% (%d/%d)", percent, currentBlock, totalBlocks);
+                lastPercent = percent;
+            }
         }
     }
     void generateTrees(){
@@ -509,10 +527,10 @@ public:
 int main(){
     std::cout << "Starting game..." << std::endl;
     InitWindow(WIDTH, HEIGHT, "Shitcraft");
+    Game game = Game();
     DisableCursor();
     ToggleFullscreen();
     SetTargetFPS(0);  
-    Game game = Game();
     Camera3D camera = {0};
     camera.position = (Vector3){ 1, game.cubesPos[0].y+1, 1 };
     camera.target = (Vector3){ 0.0f, 1.0f, 0.0f};
