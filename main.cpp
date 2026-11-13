@@ -16,6 +16,7 @@ public:
     static const int chunkSize = 16;
     static const int generateDist = 1;
     static const int maxHeight = 20;
+    static const int maxBlock = chunkSize*chunkSize*generateDist*generateDist*maxHeight*4;
     const float maxBlockHeight = 10.0f;
     int wiewDist = 1;
     int chunkCount = 0;
@@ -35,8 +36,8 @@ public:
     bool renderLeft = false;
     bool renderRight = false;
     enum chunkFacingE {North, East, South, West};
-    Vector3 cubesPos[chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
-    Vector3 dirtBlockPos[chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
+    Vector3 cubesPos[maxBlock];
+    Vector3 dirtBlockPos[maxBlock];
     Vector3 trunkPos[chunkSize*chunkSize*generateDist];
     Vector3 leavesPos[chunkSize*chunkSize*generateDist * 13];
     struct faceRender
@@ -48,8 +49,8 @@ public:
         bool renderLeft = false;
         bool renderRight = false;
     };
-    faceRender dirkBlockFaces [chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
-    faceRender grassBlockfaces [chunkSize*chunkSize*generateDist*generateDist*maxHeight*4];
+    faceRender dirkBlockFaces [maxBlock];
+    faceRender grassBlockfaces [maxBlock];
     Texture2D grassBlockTexture = LoadTexture("graphics/grass_block_atlas.png");
     Texture2D oakLogTexture = LoadTexture("graphics/oak_log_atlas.png");
     Texture2D oakLeavesTexture = LoadTexture("graphics/oak_leaves_atlas.png");
@@ -59,17 +60,19 @@ public:
         srand(time(NULL)); 
         current_map_offset = rand();
         TraceLog(LOG_INFO, "The map offset is: %d", current_map_offset);
+        gameOver();
         generate();
     }
     void gameOver(){
-        if (isGameOver){
             current_map_offset++;
             TraceLog(LOG_INFO, "The map offset is: %d", current_map_offset);
-            for (int i = 0;i < chunkSize*chunkSize*generateDist*generateDist*maxHeight*4; i++){ 
+            for (int i = 0;i < maxBlock; i++){ 
                 cubesPos[i] = Vector3{0.0f, 0.0f, 0.0f};
                 trunkPos[i] = Vector3{0.0f, 0.0f, 0.0f};
                 leavesPos[i] = Vector3{0.0f, 0.0f, 0.0f}; 
-                dirtBlockPos[i] = Vector3{0.0f, 0.0f, 0.0f};   
+                dirtBlockPos[i] = Vector3{0.0f, 0.0f, 0.0f}; 
+                dirkBlockFaces[i] = {false, false, false, false, false, false};
+                grassBlockfaces[i] = {false, false, false, false, false, false};  
             }
             chunkX = 0;
             chunkZ = 0;
@@ -78,13 +81,13 @@ public:
             dirtBlockIndex= 0;
             generate();
             isGameOver = false;
-        }
     }
     void generate(){
         generateChunks(North);
         generateChunks(East);
         generateChunks(South);
         generateChunks(West);
+        calcCulling();
     }
     void generateChunks(chunkFacingE chunkFacing){
         switch (chunkFacing){
@@ -99,6 +102,7 @@ public:
                 chunkZ += chunkSize;
             }
             chunkCount += chunkSize;
+            
             break;
         case 1:
             TraceLog(LOG_INFO, "generating blocks...");
@@ -157,15 +161,20 @@ public:
                 int secZ = z + worldSize;
                 int height = normValue(secX, secZ);
                 for (int y = 0; y < height;y ++){
-                    dirtBlockPos[dirtBlockIndex+chunkCount] = Vector3 {x, y, z};
-                    
-                    dirkBlockFaces[cubesIndex+chunkCount] = checkSideRender(dirtBlockPos[cubesIndex+chunkCount], dirtBlockPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
+                    dirtBlockPos[dirtBlockIndex] = Vector3 {x, y, z};
                     dirtBlockIndex++;
                 }
-                cubesPos[cubesIndex+chunkCount] = Vector3 {x, height, z};
-                grassBlockfaces[cubesIndex+chunkCount] = checkSideRender(cubesPos[cubesIndex+chunkCount], cubesPos, chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4);
+                cubesPos[cubesIndex] = Vector3 {x, height, z};
                 cubesIndex++;
             } 
+        }
+    }
+    void calcCulling(){
+        for (int i = 0;i < dirtBlockIndex; i++){ 
+            dirkBlockFaces[i] = checkSideRender(dirtBlockPos[i]);
+        }
+        for (int i = 0;i < cubesIndex; i++){ 
+            grassBlockfaces[i] = checkSideRender(cubesPos[i]);
         }
     }
     void generateTrees(){
@@ -242,27 +251,32 @@ public:
         }    
         
     }
-    bool isVectorInArray(Vector3 vector, Vector3 array [], int arraySize){
-        for (int i = 0; i < arraySize; i++){
-            if (vector.x == array[i].x && vector.y == array[i].y && vector.z == array[i].z){
+    bool isVectorInArray(Vector3 pos){
+        for (int i = 0; i < dirtBlockIndex; i++){
+            if (pos.x == dirtBlockPos[i].x && pos.y == dirtBlockPos[i].y && pos.z == dirtBlockPos[i].z){
                 return true;
             }
         }
-        return false;
+        for (int i = 0; i < cubesIndex; i++){
+            if (pos.x == cubesPos[i].x && pos.y == cubesPos[i].y && pos.z == cubesPos[i].z){
+                return true;
+            }
+        } 
+        return false;  
     }
-    faceRender checkSideRender(Vector3 vector, Vector3 array [], int arraySize){
+    faceRender checkSideRender(Vector3 vector){
         renderFront = false;
         renderBack = false;
         renderTop = false;
         renderBottom = false;
         renderLeft = false;
         renderRight = false;
-        renderTop = !isVectorInArray(Vector3Add(vector, (Vector3){0, 1, 0}), array, arraySize);
-        renderBottom = !isVectorInArray(Vector3Add(vector, (Vector3){0, -1, 0}), array, arraySize);
-        renderFront = !isVectorInArray(Vector3Add(vector, (Vector3){0, 0, 1}), array, arraySize);
-        renderBack = !isVectorInArray(Vector3Add(vector, (Vector3){-0, 0, -1}), array, arraySize);
-        renderLeft = !isVectorInArray(Vector3Add(vector, (Vector3){1, 0, 0}), array, arraySize);
-        renderRight = !isVectorInArray(Vector3Add(vector, (Vector3){-1, 0, 0}), array, arraySize);
+        renderTop = !isVectorInArray(Vector3Add(vector, (Vector3){0, 1, 0}));
+        renderBottom = !isVectorInArray(Vector3Add(vector, (Vector3){0, -1, 0}));
+        renderFront = !isVectorInArray(Vector3Add(vector, (Vector3){0, 0, 1}));
+        renderBack = !isVectorInArray(Vector3Add(vector, (Vector3){-0, 0, -1}));
+        renderLeft = !isVectorInArray(Vector3Add(vector, (Vector3){-1, 0, 0}));
+        renderRight = !isVectorInArray(Vector3Add(vector, (Vector3){1, 0, 0}));
         return {renderFront, renderBack, renderTop, renderBottom, renderLeft, renderRight};
     }
     void drawChunk(){
@@ -270,7 +284,7 @@ public:
         //drawTrees();
     }
     void drawTerrain(){
-        for (int i = 0; i < chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4; i++){
+        for (int i = 0; i < cubesIndex; i++){
             renderTop = grassBlockfaces[i].renderTop;
             renderBottom = grassBlockfaces[i].renderBottom;
             renderFront = grassBlockfaces[i].renderFront;
@@ -280,7 +294,7 @@ public:
             DrawCubeTexture(grassBlockTexture, cubesPos[i], 1.0f, 1.0f, 1.0f, WHITE);
             //if (showDebug) DrawCubeWires(cubesPos[i], 1.0f, 1.0f, 1.0f, BLACK); 
         }
-        for (int i = 0; i < chunkSize*chunkSize*generateDist*wiewDist*maxHeight*4; i++){
+        for (int i = 0; i < dirtBlockIndex; i++){
             renderTop = dirkBlockFaces[i].renderTop;
             renderBottom = dirkBlockFaces[i].renderBottom;
             renderFront = dirkBlockFaces[i].renderFront;
@@ -497,7 +511,7 @@ int main(){
     InitWindow(WIDTH, HEIGHT, "Shitcraft");
     DisableCursor();
     ToggleFullscreen();
-    SetTargetFPS(75);  
+    SetTargetFPS(0);  
     Game game = Game();
     Camera3D camera = {0};
     camera.position = (Vector3){ 1, game.cubesPos[0].y+1, 1 };
@@ -512,12 +526,13 @@ int main(){
         else if (IsKeyPressed(KEY_F3)) {showDebug = !showDebug;}
         UpdateCamera(&camera, CAMERA_FREE);
         if (IsKeyPressed(KEY_R)) isGameOver = true;
-        if (IsKeyPressed(KEY_F)) SetTargetFPS(0);
+        if (IsKeyPressed(KEY_F)) SetTargetFPS(75);
 
         BeginDrawing();
         ClearBackground(WHITE);
 
         BeginMode3D(camera);
+        
         
         game.playerPosX = camera.position.x;
         game.playerPosY = camera.position.y;
