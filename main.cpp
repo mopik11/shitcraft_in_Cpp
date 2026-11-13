@@ -4,6 +4,7 @@
 #include <rlgl.h>
 #include <cmath>
 #include <raymath.h>
+#include <vector>
 
 const int WIDTH = 1280;
 const int HEIGHT = 720; 
@@ -14,8 +15,10 @@ public:
     unsigned current_map_offset = 0;
     static const int worldSize = 10000000;
     static const int chunkSize = 16;
-    static const int generateDist = 1;
+    static const int generateDist = 3;
     static const int maxHeight = 20;
+    static const int maxTrunk = chunkSize*chunkSize*generateDist;
+    static const int maxLeaves = chunkSize*chunkSize*generateDist * 13;
     static const int maxBlock = chunkSize*chunkSize*generateDist*generateDist*maxHeight*4;
     const float maxBlockHeight = 10.0f;
     int wiewDist = 1;
@@ -36,10 +39,6 @@ public:
     bool renderLeft = false;
     bool renderRight = false;
     enum chunkFacingE {North, East, South, West};
-    Vector3 cubesPos[maxBlock];
-    Vector3 dirtBlockPos[maxBlock];
-    Vector3 trunkPos[chunkSize*chunkSize*generateDist];
-    Vector3 leavesPos[chunkSize*chunkSize*generateDist * 13];
     struct faceRender
     {
         bool renderFront = false;
@@ -49,8 +48,12 @@ public:
         bool renderLeft = false;
         bool renderRight = false;
     };
-    faceRender dirkBlockFaces [maxBlock];
-    faceRender grassBlockfaces [maxBlock];
+    std::vector<Vector3> cubesPos = std::vector<Vector3>(maxBlock);
+    std::vector<Vector3> dirtBlockPos = std::vector<Vector3>(maxBlock);
+    std::vector<Vector3> trunkPos = std::vector<Vector3>(maxTrunk);
+    std::vector<Vector3> leavesPos = std::vector<Vector3>(maxLeaves);
+    std::vector<faceRender> dirkBlockFaces = std::vector<faceRender>(maxBlock);
+    std::vector<faceRender> grassBlockfaces = std::vector<faceRender>(maxBlock);
     Texture2D grassBlockTexture = LoadTexture("graphics/grass_block_atlas.png");
     Texture2D oakLogTexture = LoadTexture("graphics/oak_log_atlas.png");
     Texture2D oakLeavesTexture = LoadTexture("graphics/oak_leaves_atlas.png");
@@ -68,11 +71,15 @@ public:
             TraceLog(LOG_INFO, "The map offset is: %d", current_map_offset);
             for (int i = 0;i < maxBlock; i++){ 
                 cubesPos[i] = Vector3{0.0f, 0.0f, 0.0f};
-                trunkPos[i] = Vector3{0.0f, 0.0f, 0.0f};
-                leavesPos[i] = Vector3{0.0f, 0.0f, 0.0f}; 
                 dirtBlockPos[i] = Vector3{0.0f, 0.0f, 0.0f}; 
                 dirkBlockFaces[i] = {false, false, false, false, false, false};
                 grassBlockfaces[i] = {false, false, false, false, false, false};  
+            }
+            for (int i = 0; i < maxTrunk; i++){
+                trunkPos[i] = Vector3{0.0f, 0.0f, 0.0f};
+            }
+            for (int i = 0; i < maxLeaves; i++){
+                leavesPos[i] = Vector3{0.0f, 0.0f, 0.0f}; 
             }
             chunkX = 0;
             chunkZ = 0;
