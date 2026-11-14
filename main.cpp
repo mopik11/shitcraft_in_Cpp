@@ -93,6 +93,18 @@ public:
             generate();
             isGameOver = false;
     }
+    chunkFacingE getPlayerFacing(Camera3D cameraPlayer) {
+        Vector3 forward = Vector3Normalize(Vector3Subtract(cameraPlayer.target, cameraPlayer.position));
+
+        if (std::fabs(forward.x) > std::fabs(forward.z)) {
+            if (forward.x > 0.0f) return East;  // +X (Right)
+            else return West;                   // -X (Left)
+        } else {
+            if (forward.z > 0.0f) return South; // +Z (Front)
+            else return North;                  // -Z (Back)
+        }
+    }
+    
     void generate(){
         generateChunks(North);
         generateChunks(East);
@@ -572,6 +584,7 @@ int main(){
         game.playerPosX = camera.position.x;
         game.playerPosY = camera.position.y;
         game.playerPosZ = camera.position.z;
+        game.playerFacing = game.getPlayerFacing(camera);
         game.drawChunk();
         
         if (showDebug) {DrawGrid(game.chunkSize*2, 1.0f);}
