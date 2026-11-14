@@ -16,7 +16,7 @@ public:
     unsigned current_map_offset = 0;
     static const int worldSize = 10000000;
     static const int chunkSize = 16;
-    int generateDist = 2;
+    int generateDist = 0;
     const float maxBlockHeight = 10.0f;
     int chunkCount = 0;
     int chunkX = 0;
@@ -273,12 +273,10 @@ public:
             int sh = GetScreenHeight();
             DrawText(TextFormat("Generating world (culling): %d%% (%d / %d)", percent, processed, totalBlocks), sw / 2 - 220, sh / 2 - 40, 20, DARKGRAY);
             DrawRectangleLines(sw / 2 - 200, sh / 2, 400, 30, BLACK);
-            if ((currTime - lastTime) >= 0.5){
+            if ((currTime - lastTime) >= (float)20/percent){
                 r = rand() % 256;
                 g = rand() % 256;
                 b = rand() % 256;
-                TraceLog(LOG_INFO,"CurrTime: %d", currTime);
-                TraceLog(LOG_INFO,"LastTime: %d", lastTime);
                 lastTime = currTime;
             }
             color = {(unsigned char)r,(unsigned char)g,(unsigned char)b, (unsigned char)255};
@@ -380,10 +378,34 @@ public:
         renderRight = !isVectorInArray(Vector3Add(vector, (Vector3){1, 0, 0}));
         return {renderFront, renderBack, renderTop, renderBottom, renderLeft, renderRight};
     }
-    void calcPlayerY(){
+    void calcPlayerY(Camera3D *camera){
+        int px = (int)std::round(camera->position.x);
+        int pz = (int)std::round(camera->position.z);
+        float playerEyeHeight = 2.5f;
+        float gravitySpeed = 9.8f;
+
         for (int i = 0; i < cubesIndex; i++){
-            if (playerPosY-2.5f < cubesPos[i].y && (int)playerPosX == cubesPos[i].x && (int)playerPosZ == cubesPos[i].z){
-                playerPosY += 1;
+            if ((int)cubesPos[i].x == px && (int)cubesPos[i].z == pz){
+                float targetY = cubesPos[i].y + playerEyeHeight;
+                float diff = targetY - camera->position.y;
+                
+                if (diff < -0.05f){
+                    float step = gravitySpeed * GetFrameTime();
+                    if (-diff < step) step = -diff;
+                    camera->position.y -= step;
+                    camera->target.y -= step;
+                }
+                else if (diff > 0.0f){
+                    float step2 = gravitySpeed * GetFrameTime();
+                    if (-diff < step2) step2 = -diff;
+                    camera->position.y += step2 + 0.25f;
+                    camera->target.y += step2 + 0.25f;
+                    float step = gravitySpeed * GetFrameTime();
+                    if (-diff < step) step = -diff;
+                    camera->position.y -= step;
+                    camera->target.y -= step;
+                }
+                break;
             }
         }
     }
@@ -623,7 +645,7 @@ int main(){
     Game game = Game(); 
     Camera3D camera = {0};
     camera.position = (Vector3){ 0.1f, game.cubesPos[0].y + 2.5f, 0.1f};
-    camera.target = (Vector3){ 5.0f, game.cubesPos[0].y + 2.0f, 0.0f};
+    camera.target = (Vector3){ 5.0f, game.cubesPos[0].y + 2.5f, 0.0f};
     camera.up = (Vector3){ 0.0f, 1.0f, 0.0f };
     camera.fovy = 70.0f;  
     camera.projection = CAMERA_PERSPECTIVE;
@@ -641,7 +663,7 @@ int main(){
         game.playerPosZ = (int)camera.position.z;
         game.playerFacing = game.getPlayerFacing(camera);
         game.generatePlayerChunks();
-        game.calcPlayerY();
+        game.calcPlayerY(&camera);
         
         if (isGameOver){game.gameOver();}
 
