@@ -389,13 +389,24 @@ public:
                 float targetY = cubesPos[i].y + playerEyeHeight;
                 float diff = targetY - camera->position.y;
                 
-                if (diff < -0.05f){
+                if (IsKeyPressed(KEY_SPACE)){
+                    float diff2 = targetY + 2.5f - camera->position.y;
+                    float step2 = gravitySpeed * GetFrameTime();
+                    if (-diff2 < step2) step2 = -diff2;
+                    camera->position.y += step2 + 0.25f;
+                    camera->target.y += step2 + 0.25f;
+                    float step = gravitySpeed * GetFrameTime();
+                    if (-diff2 < step) step = -diff2;
+                    camera->position.y -= step;
+                    camera->target.y -= step;
+                }
+                else if (diff < -0.05f){
                     float step = gravitySpeed * GetFrameTime();
                     if (-diff < step) step = -diff;
                     camera->position.y -= step;
                     camera->target.y -= step;
                 }
-                else if (diff > 0.0f){
+                else if (diff > 0.0f && IsKeyDown(KEY_SPACE)){
                     float step2 = gravitySpeed * GetFrameTime();
                     if (-diff < step2) step2 = -diff;
                     camera->position.y += step2 + 0.25f;
@@ -404,6 +415,16 @@ public:
                     if (-diff < step) step = -diff;
                     camera->position.y -= step;
                     camera->target.y -= step;
+                }
+                else if (diff > 0.0f){
+                    //if (playerFacing == East || West){
+                    //    camera->position.x -= 1;
+                    //    camera->target.x -= 1;
+                    //}
+                    if (playerFacing == North || South){
+                        camera->position.z -= 1;
+                        camera->target.z -= 1;
+                    }
                 }
                 break;
             }
